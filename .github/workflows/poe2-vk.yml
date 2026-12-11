@@ -6,6 +6,7 @@ on:
     branches: [poe2-1.0]
     paths:
       - "src/games/poe2-vk/**"
+      - ".github/workflows/poe2-vk.yml"
 
 jobs:
   build:
