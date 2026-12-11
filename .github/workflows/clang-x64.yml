@@ -36,10 +36,14 @@ jobs:
           curl -L -o slang.zip https://github.com/shader-slang/slang/releases/download/v2025.10.3/slang-2025.10.3-windows-x86_64.zip
           powershell -Command "Expand-Archive -Path slang.zip -DestinationPath slang_temp -Force; if (!(Test-Path -Path .\bin)) { New-Item -ItemType Directory -Path .\bin }; Copy-Item slang_temp\bin\* .\bin -Force; Remove-Item slang_temp -Recurse -Force"
 
-      - name: Download glslang binaries
+      - name: Install Vulkan SDK
+        shell: pwsh
         run: |
-          curl -L -o glslang.zip https://github.com/KhronosGroup/glslang/releases/download/16.5.0/glslang-16.5.0-windows-x86_64-release.zip
-          powershell -Command "Expand-Archive -Path glslang.zip -DestinationPath glslang_temp -Force; if (!(Test-Path -Path .\bin)) { New-Item -ItemType Directory -Path .\bin }; Copy-Item glslang_temp\bin\glslang.exe .\bin\glslangValidator.exe -Force; Remove-Item glslang_temp -Recurse -Force"
+          curl.exe -L -o vulkan-sdk.exe https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-sdk.exe
+          Start-Process -FilePath .\vulkan-sdk.exe -ArgumentList '--root','C:\VulkanSDK','--accept-licenses','--default-answer','--confirm-command','install' -Wait -NoNewWindow
+          if (!(Test-Path C:\VulkanSDK\Bin\glslangValidator.exe)) { throw "Vulkan SDK install failed" }
+          "VULKAN_SDK=C:\VulkanSDK" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "C:\VulkanSDK\Bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
       - name: Set up Clang
         uses: egor-tensin/setup-clang@v1
